@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Udemy learning platform
 
-## Getting Started
+Frontend: Next.js, TypeScript, and MUI. Backend: NestJS and TypeScript. PostgreSQL is hosted on Neon and accessed through the Prisma 8 contract in `src/prisma/`.
 
-First, run the development server:
+## Local development
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Copy `.env.example` to `.env` at the repository root.
+2. Set `DATABASE_URL` to the group's Neon PostgreSQL connection string, replace `JWT_SECRET` with a private random secret, and configure `SMTP_USER` plus `SMTP_APP_PASSWORD` using a Google App Password. Never commit `.env` or share the App Password.
+3. Install dependencies once from the repository root, then start the frontend:
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+   ```powershell
+   npm install
+   npm run dev
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+4. To run the bundled NestJS backend separately, open another terminal at the repository root:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```powershell
+   npm run dev:backend
+   ```
 
-## Learn More
+The frontend runs at `http://localhost:3000`. The bundled NestJS API runs at `http://localhost:3001`; its `POST /auth/register` endpoint defaults to `HocVien` and accepts `vaiTro: "GiangVien"` for instructor registration. Public registration never accepts `maVaiTro` or the `Admin` role. Set `NEXT_PUBLIC_API_URL=http://localhost:3001` to connect the frontend to this API.
 
-To learn more about Next.js, take a look at the following resources:
+The database contract and generated Prisma files are under `src/prisma/`. The backend expects the contract tables to exist in Neon; it does not run schema-changing commands on startup. Registration creates the selected `HocVien` or `GiangVien` role on demand if it is missing.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Student frontend demo
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The cart, checkout, purchased-course list, lesson progress, and course review are frontend-only demo flows stored in this browser's `localStorage`, scoped by authenticated account ID. Student profile data is scoped the same way. Checkout creates a simulated order only; it does not charge a payment method or call a purchase API. Enter `HOC10` at checkout to preview the 10% demo discount. Legacy unscoped student data is not migrated because its account owner cannot be determined safely.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The demo profile (name, email, bio, and avatar) is stored separately under `udemy-student-profile-v1`. Demo certificates are available after every lesson in a purchased course is marked complete. The certificate page can be printed or saved as PDF through the browser's print dialog; it is not an accredited credential.

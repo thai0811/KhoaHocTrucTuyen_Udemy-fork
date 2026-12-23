@@ -2,33 +2,79 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import SocialAuthButtons from "../../components/social-auth-buttons";
 import styles from "./login.module.css";
 import { useLanguage } from "../../i18n/language-provider";
+import {
+  AuthApiError,
+  getInstructorReturnPath,
+  loginAuthRequest,
+} from "../../lib/auth-api";
 
 type LoginStep = "email" | "password";
 
 export default function LoginForm() {
   const { t } = useLanguage();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const justRegistered = searchParams.get("registered") === "1";
   const [step, setStep] = useState<LoginStep>("email");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(
+    justRegistered ? t("authSignupSuccess") : "",
+  );
+  const [messageType, setMessageType] = useState<"error" | "info">(
+    justRegistered ? "info" : "error",
+  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage("");
+    setMessageType("error");
 
     if (step === "email") {
       setStep("password");
       return;
     }
 
-    setMessage(t("loginUnavailable"));
+    setIsSubmitting(true);
+    try {
+      const user = await loginAuthRequest(email, password);
+      const instructorReturnPath = getInstructorReturnPath();
+      const destination =
+        instructorReturnPath ??
+        (user.role === "GiangVien"
+          ? "/instructor/profile"
+          : user.role === "Admin"
+            ? "/admin/dashboard"
+            : "/");
+      if (instructorReturnPath) {
+        window.location.assign(destination);
+        return;
+      }
+      router.replace(destination);
+      router.refresh();
+    } catch (error) {
+      if (error instanceof AuthApiError && error.code === "INVALID_CREDENTIALS") {
+        setMessage(t("authInvalidCredentials"));
+      } else if (error instanceof AuthApiError && error.code === "ACCOUNT_INACTIVE") {
+        setMessage(t("authAccountInactive"));
+      } else if (error instanceof AuthApiError && error.code === "VALIDATION_ERROR") {
+        setMessage(t("authInvalidInput"));
+      } else {
+        setMessage(t("authServerError"));
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const notifyUnavailable = (provider: string) => {
+    setMessageType("info");
     setMessage(t("providerUnavailable").replace("{provider}", provider));
   };
 
@@ -87,15 +133,30 @@ export default function LoginForm() {
             <button
               className={styles.forgotPassword}
               type="button"
-              onClick={() => setMessage(t("passwordRecoveryUnavailable"))}
+              onClick={() => {
+                setMessageType("info");
+                setMessage(t("passwordRecoveryUnavailable"));
+              }}
             >
               {t("forgotPassword")}
             </button>
           </>
         )}
 
-        <button className={styles.submitButton} type="submit">
-          {step === "email" ? t("continue") : t("loginAction")}
+        <button
+          className={styles.submitButton}
+          type="submit"
+          disabled={isSubmitting}
+          aria-busy={isSubmitting}
+        >
+          {isSubmitting && (
+            <span className={styles.loadingSpinner} aria-hidden="true" />
+          )}
+          {isSubmitting
+            ? t("authWorking")
+            : step === "email"
+              ? t("continue")
+              : t("loginAction")}
         </button>
       </form>
 
@@ -105,10 +166,18 @@ export default function LoginForm() {
         <span />
       </div>
 
-      <SocialAuthButtons action="login" onUnavailable={notifyUnavailable} />
+      <SocialAuthButtons
+        action="login"
+        disabled={isSubmitting}
+        onUnavailable={notifyUnavailable}
+      />
 
       {message && (
-        <p className={styles.statusMessage} role="status">
+        <p
+          className={styles.statusMessage}
+          data-status={messageType}
+          role={messageType === "error" ? "alert" : "status"}
+        >
           {message}
         </p>
       )}
@@ -116,14 +185,32 @@ export default function LoginForm() {
       <div className={styles.accountLinks}>
         <p>
           {t("noAccount")}{" "}
-          <Link href="/signup">
+          <Link
+            href="/signup"
+            onClick={(event) => {
+              const returnPath = getInstructorReturnPath();
+              if (!returnPath) return;
+              event.preventDefault();
+              router.push(
+                `/instructor/register?redirect=${encodeURIComponent(returnPath)}`,
+              );
+            }}
+          >
             {t("register")}
+          </Link>
+        </p>
+        <p>
+          <Link href="/admin/login">
+            Đăng nhập Quản trị viên (Admin)
           </Link>
         </p>
         <button
           className={styles.organizationButton}
           type="button"
-          onClick={() => setMessage(t("orgUnavailable"))}
+          onClick={() => {
+            setMessageType("info");
+            setMessage(t("orgUnavailable"));
+          }}
         >
           {t("orgLogin")}
         </button>

@@ -1,0 +1,282 @@
+.content {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+
+.actions {
+  width: min(100%, 920px);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.actions a {
+  color: #5624d0;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.actions a:hover {
+  text-decoration: underline;
+}
+
+.actions button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 4px;
+  background: #5624d0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actions button:hover {
+  background: #401b9c;
+}
+
+.certificate {
+  width: min(100%, 920px);
+  min-height: 520px;
+  padding: 16px;
+  border: 1px solid #d1d7dc;
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(28, 29, 31, 0.08);
+  text-align: center;
+}
+
+.frame {
+  min-height: 486px;
+  padding: 36px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #c39b47;
+  outline: 1px solid #ece5d3;
+  outline-offset: -7px;
+}
+
+.brand {
+  color: #1c1d1f;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.brand span {
+  color: #a435f0;
+}
+
+.eyebrow {
+  margin-top: 24px;
+  color: #8a5a00;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.intro {
+  margin-top: 14px;
+  color: #6a6f73;
+  font-family: inherit;
+  font-size: 14px;
+  font-style: normal;
+}
+
+.recipient {
+  max-width: 88%;
+  margin-top: 6px;
+  color: #1c1d1f;
+  font-family: inherit;
+  font-size: clamp(24px, 3.5vw, 34px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin-top: 12px;
+  color: #6a6f73;
+  font-size: 14px;
+}
+
+.courseTitle {
+  max-width: 720px;
+  margin-top: 6px;
+  color: #5624d0;
+  font-family: inherit;
+  font-size: clamp(17px, 2vw, 20px);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.instructor {
+  margin-top: 8px;
+  color: #4b4f52;
+  font-size: 13px;
+}
+
+.rule {
+  width: min(65%, 400px);
+  height: 1px;
+  margin: 24px auto 16px;
+  background: #e4e8eb;
+}
+
+.certificateMeta {
+  width: min(100%, 520px);
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.certificateMeta p {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+}
+
+.certificateMeta span {
+  color: #6a6f73;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.certificateMeta strong {
+  color: #1c1d1f;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.demoStamp {
+  margin-top: 22px;
+  color: #8b1e1e;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.downloadNote {
+  max-width: 920px;
+  color: #6a6f73;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.status,
+.error {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.status {
+  color: #6a6f73;
+}
+
+.error {
+  padding: 12px;
+  border: 1px solid #e8b4b4;
+  border-radius: 4px;
+  background: #fff1f1;
+  color: #8b1e1e;
+}
+
+.locked {
+  padding: 26px;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  border: 1px solid #d1d7dc;
+  border-radius: 4px;
+}
+
+.locked h2 {
+  font-size: 18px;
+}
+
+.locked p {
+  color: #6a6f73;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.primaryLink {
+  min-height: 40px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: #5624d0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@page {
+  size: A4 landscape;
+  margin: 12mm;
+}
+
+@media print {
+  .content {
+    display: block;
+  }
+
+  .actions,
+  .downloadNote {
+    display: none;
+  }
+
+  .certificate {
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .frame {
+    min-height: 175mm;
+    padding: 14mm;
+  }
+}
+
+@media (max-width: 620px) {
+  .actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .certificate {
+    min-height: 0;
+    padding: 8px;
+  }
+
+  .frame {
+    min-height: 440px;
+    padding: 28px 16px;
+  }
+
+  .certificateMeta {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .certificateMeta p {
+    text-align: center;
+  }
+}
